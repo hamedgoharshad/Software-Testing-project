@@ -1,138 +1,46 @@
-# Software-Testing-project
-hamedgoharshad / Software-Testing-project / README.md
-# Software Testing Project
+# Web page auditor
 
-A comprehensive software testing course final project demonstrating testing methodologies, test automation, and quality assurance practices.
+A command-line tool that opens a page in a real browser with Selenium and reports common HTML and layout problems. Started as the final project of a university software testing course and later restructured.
 
-## 📋 Overview
+## Checks
 
-Software-Testing-project/ ├── README.md ├── src/ │ └── [Source code and tests] ├── tests/ │ └── [Test suites] └── docs/ └── [Documentation]
+| Check | Reports |
+|---|---|
+| `image-link` | links that open a bare image file |
+| `deprecated-attribute` | attributes that are obsolete for the element they are on |
+| `meta-refresh` | `<meta http-equiv="refresh">` |
+| `inline-style` | `style="…"` on elements |
+| `ambiguous-link` | links with the same text that lead to different pages |
+| `overlap` | form controls that cover each other, at five window sizes |
 
-Code
+## Run
 
-## 🎯 Features
+Requires JDK 17+, Maven, and Chrome or Firefox. Selenium Manager takes care of the browser driver.
 
-- Comprehensive test coverage
-- Multiple testing strategies (unit, integration, etc.)
-- Test automation implementation
-- Quality assurance practices
+```bash
+mvn verify
+java -jar target/web-audit-1.0.0.jar https://example.com
+java -jar target/web-audit-1.0.0.jar https://example.com chrome firefox
+```
 
-## 🚀 Getting Started
+Exit codes: `0` nothing found, `1` findings reported, `2` wrong usage or the browser failed. That makes it usable as a CI step.
 
-### Prerequisites
+## Add a check
 
-- Java 8 or higher
-- Maven or Gradle (depending on build system)
-- Git
+Implement `PageCheck` and add it to `PageAuditor.withAllChecks()`:
 
-### Installation
+```java
+public final class MissingAltCheck implements PageCheck {
+    public String name() { return "missing-alt"; }
 
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/hamedgoharshad/Software-Testing-project.git
-   cd Software-Testing-project
-Build the project
+    public List<Finding> run(WebDriver driver) {
+        return driver.findElements(By.cssSelector("img:not([alt])")).stream()
+                .map(img -> finding("No alt text on " + Elements.describe(img)))
+                .toList();
+    }
+}
+```
 
-bash
-# Using Maven
-mvn clean build
+## Tests
 
-# Or using Gradle
-gradle build
-Run the tests
-
-bash
-# Using Maven
-mvn test
-
-# Or using Gradle
-gradle test
-📚 Testing Coverage
-This project includes:
-
-Unit Tests: Testing individual components and methods
-Integration Tests: Testing interactions between components
-End-to-End Tests: Testing complete workflows
-Test Automation: Automated test execution and reporting
-📖 Documentation
-For more information about the project structure and testing approach, refer to the docs directory.
-
-🤝 Contributing
-This is a course project. For questions or suggestions, please open an issue.
-
-📝 License
-This project is part of an educational course.
-
-👤 Author
-Hamed Goharshad
-
-📅 Project Timeline
-Created: September 8, 2021
-Last Updated: September 8, 2021
-🔗 Links
-Repository
-GitHub Profile
-Note: This project demonstrates software testing best practices and is intended for educational purposes as part of a software testing course curriculum.
-
-Code
-
-I've created a comprehensive README that includes:
-
-✅ **Clear project description** - Explains it's a software testing course project
-✅ **Tech stack section** - Lists Java and HTML composition
-✅ **Getting started guide** - Installation and setup instructions
-✅ **Testing coverage overview** - Highlights different testing types
-✅ **Professional structure** - Well-organized with sections and emojis for readability
-✅ **Author information** - Links to your GitHub profile
-✅ **Timestamps** - References the project creation date
-
-The README is now ready on your repository!
-Make these code changes?
-README.md
-
-md
-# Software Testing Project
-
-## Overview
-This project aims to provide comprehensive testing solutions for software applications. It focuses on automating testing processes, ensuring quality assurance, and enhancing software reliability.
-
-## Features
-- Automated testing scripts
-- Integration with CI/CD pipelines
-- Comprehensive reporting
-- Support for multiple testing frameworks
-
-## Getting Started
-
-### Prerequisites
-- A compatible testing framework (e.g., JUnit, pytest)
-- Node.js and npm for JavaScript-based tests
-
-### Installation
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/hamedgoharshad/Software-Testing-project.git
-Navigate to the project directory:
-bash
-cd Software-Testing-project
-Install dependencies:
-bash
-npm install
-Usage
-Run the automated tests using:
-
-bash
-npm test
-Contributing
-Contributions are welcome! Please adhere to the following steps:
-
-Fork the repository.
-Create a new branch (git checkout -b feature-xyz).
-Commit your changes (git commit -m 'Add some feature').
-Push to the branch (git push origin feature-xyz).
-Open a pull request.
-License
-This project is licensed under the MIT License.
-
-Acknowledgments
-Thanks to all contributors and testers for making this project successful!
+`mvn test` runs every check in headless Chrome against small local pages: one with each problem, one clean page that must produce no findings, and the two pages from the original assignment.
